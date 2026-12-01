@@ -1,7 +1,5 @@
 package uk.gov.justice.digital.hmpps.hmppsactivitiesmanagementapi.repository
 
-import org.springframework.data.domain.Page
-import org.springframework.data.domain.Pageable
 import org.springframework.data.jpa.repository.EntityGraph
 import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.data.jpa.repository.Modifying
@@ -18,42 +16,6 @@ interface ActivityScheduleRepository :
   JpaRepository<ActivitySchedule, Long>,
   ActivityScheduleRepositoryCustom {
   fun findAllByActivityPrisonCode(prisonCode: String): List<ActivitySchedule>
-
-  @Query(
-    value = """
-      select s.activityScheduleId
-      from ActivitySchedule s
-      where s.startDate between :fromDate and :toDate
-        and (:prisonCode is null or s.activity.prisonCode = :prisonCode)
-        and (:prisonerNumber is null or exists (
-          select a.allocationId from Allocation a
-          where a.activitySchedule = s and a.prisonerNumber = :prisonerNumber
-        ))
-        and (:locationId is null or s.dpsLocationId = :locationId)
-        and (:activityCategoryCode is null or s.activity.activityCategory.code = :activityCategoryCode)
-    """,
-    countQuery = """
-      select count(s)
-      from ActivitySchedule s
-      where s.startDate between :fromDate and :toDate
-        and (:prisonCode is null or s.activity.prisonCode = :prisonCode)
-        and (:prisonerNumber is null or exists (
-          select a.allocationId from Allocation a
-          where a.activitySchedule = s and a.prisonerNumber = :prisonerNumber
-        ))
-        and (:locationId is null or s.dpsLocationId = :locationId)
-        and (:activityCategoryCode is null or s.activity.activityCategory.code = :activityCategoryCode)
-    """,
-  )
-  fun findActivityScheduleIdsBy(
-    fromDate: LocalDate,
-    toDate: LocalDate,
-    prisonCode: String?,
-    prisonerNumber: String?,
-    locationId: UUID?,
-    activityCategoryCode: String?,
-    pageable: Pageable,
-  ): Page<Long>
 
   @Query(
     """

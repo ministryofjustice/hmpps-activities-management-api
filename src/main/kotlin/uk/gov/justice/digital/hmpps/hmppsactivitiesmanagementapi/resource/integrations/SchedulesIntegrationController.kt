@@ -22,14 +22,13 @@ import org.springframework.web.bind.annotation.GetMapping
 import org.springframework.web.bind.annotation.RequestMapping
 import org.springframework.web.bind.annotation.RequestParam
 import org.springframework.web.bind.annotation.RestController
-import uk.gov.justice.digital.hmpps.hmppsactivitiesmanagementapi.service.ActivityScheduleSearchService
+import uk.gov.justice.digital.hmpps.hmppsactivitiesmanagementapi.service.ScheduledInstanceService
 import java.time.LocalDate
-import java.util.UUID
 
 @Tag(name = "Integrations - schedules")
 @RestController
 @RequestMapping(value = ["integrations/schedules"], produces = [MediaType.APPLICATION_JSON_VALUE])
-class SchedulesIntegrationController(private val searchService: ActivityScheduleSearchService) {
+class SchedulesIntegrationController(private val service: ScheduledInstanceService) {
 
   @Operation(
     summary = "Return a paged list of activity schedule IDs matching the supplied criteria",
@@ -76,22 +75,14 @@ class SchedulesIntegrationController(private val searchService: ActivitySchedule
     @RequestParam(required = false)
     @Parameter(description = "The prisoner number", example = "A1234AA")
     prisonerNumber: String?,
-    @RequestParam(required = false)
-    @Parameter(description = "The DPS location ID", example = "9485cf4a-750b-4d74-b594-59bacbcda247")
-    locationId: UUID?,
-    @RequestParam(required = false)
-    @Parameter(description = "The activity category code", example = "SAA_EDUCATION")
-    activityCategoryCode: String?,
     @ParameterObject
     @PageableDefault(size = 20, page = 0, direction = Sort.Direction.ASC, sort = ["activityScheduleId"])
     pageable: Pageable,
-  ): PagedModel<Long> = searchService.searchForActivityScheduleIds(
+  ): PagedModel<Long> = service.findActivityScheduleIdsBy(
     fromDate = fromDate,
     toDate = toDate,
     prisonCode = prisonCode,
     prisonerNumber = prisonerNumber,
-    locationId = locationId,
-    activityCategoryCode = activityCategoryCode,
     pageable = pageable,
   )
 }
