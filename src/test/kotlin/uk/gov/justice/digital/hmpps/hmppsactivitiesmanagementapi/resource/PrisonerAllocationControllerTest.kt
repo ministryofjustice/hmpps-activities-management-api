@@ -6,6 +6,7 @@ import org.mockito.kotlin.verify
 import org.mockito.kotlin.whenever
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest
 import org.springframework.http.MediaType
+import org.springframework.security.access.prepost.PreAuthorize
 import org.springframework.test.context.ContextConfiguration
 import org.springframework.test.context.bean.override.mockito.MockitoBean
 import org.springframework.test.web.servlet.MockMvc
@@ -13,6 +14,7 @@ import org.springframework.test.web.servlet.post
 import uk.gov.justice.digital.hmpps.hmppsactivitiesmanagementapi.helpers.activityEntity
 import uk.gov.justice.digital.hmpps.hmppsactivitiesmanagementapi.service.AllocationsService
 import uk.gov.justice.digital.hmpps.hmppsactivitiesmanagementapi.util.toModelPrisonerAllocations
+import uk.gov.justice.hmpps.test.kotlin.auth.WithMockAuthUser
 
 @WebMvcTest(controllers = [PrisonerAllocationController::class])
 @ContextConfiguration(classes = [PrisonerAllocationController::class])
@@ -22,7 +24,16 @@ class PrisonerAllocationControllerTest : ControllerTestBase() {
   private lateinit var service: AllocationsService
 
   @Test
-  fun `200 response when post prison numbers`() {
+  fun `prisoner allocations requires exactly ACTIVITY_HUB or ACTIVITY_ADMIN`() {
+    val endpoint = PrisonerAllocationController::class.java.methods.single { it.name == "prisonerAllocations" }
+
+    assertThat(endpoint.getAnnotation(PreAuthorize::class.java)?.value)
+      .isEqualTo("hasAnyRole('ACTIVITY_HUB', 'ACTIVITY_ADMIN')")
+  }
+
+  @Test
+  @WithMockAuthUser(roles = ["ACTIVITY_ADMIN"])
+  fun `ACTIVITY_ADMIN can post prison numbers`() {
     val allocations = activityEntity().schedules().flatMap { it.allocations() }.toModelPrisonerAllocations()
     val prisonNumbers = allocations.map { it.prisonerNumber }.toSet()
 
@@ -37,6 +48,22 @@ class PrisonerAllocationControllerTest : ControllerTestBase() {
     assertThat(response.contentAsString).isEqualTo(mapper.writeValueAsString(allocations))
 
     verify(service).findByPrisonCodeAndPrisonerNumbers("MDI", prisonNumbers)
+  }
+
+  @Test
+  @WithMockAuthUser(roles = ["ACTIVITY_HUB"])
+  fun `ACTIVITY_HUB can post prison numbers`() {
+    whenever(service.findByPrisonCodeAndPrisonerNumbers("MDI", emptySet())).thenReturn(emptyList())
+
+    mockMvc.postPrisonerNumbers("MDI", emptySet())
+      .andExpect { status { isOk() } }
+  }
+
+  @Test
+  @WithMockAuthUser(roles = ["PRISON"])
+  fun `PRISON cannot post prison numbers`() {
+    mockMvc.postPrisonerNumbers("MDI", emptySet())
+      .andExpect { status { isForbidden() } }
   }
 
   private fun MockMvc.postPrisonerNumbers(prisonCode: String, prisonerNumbers: Collection<String>) = post("/prisons/$prisonCode/prisoner-allocations") {
