@@ -1,3 +1,0 @@
-
-create index idx_activity_schedule_start_date on activity_schedule(start_date);
-create index idx_allocation_activity_schedule_id_prisoner_number on allocation(activity_schedule_id, prisoner_number);
