@@ -7,7 +7,6 @@ import uk.gov.justice.digital.hmpps.hmppsactivitiesmanagementapi.entity.appointm
 import uk.gov.justice.digital.hmpps.hmppsactivitiesmanagementapi.repository.ReadOnlyRepository
 import java.time.LocalDate
 import java.time.LocalTime
-import java.util.UUID
 import org.springframework.stereotype.Repository as RepositoryAnnotation
 
 @RepositoryAnnotation
@@ -19,7 +18,6 @@ interface AppointmentInstanceRepository : ReadOnlyRepository<AppointmentInstance
       WHERE ai.appointmentDate BETWEEN :fromDate AND :toDate
         AND (:prisonerNumber IS NULL OR ai.prisonerNumber = :prisonerNumber)
         AND (:prisonCode IS NULL OR ai.prisonCode = :prisonCode)
-        AND (:locationId IS NULL OR ai.dpsLocationId = :locationId)
     """,
     countQuery = """
       SELECT COUNT(DISTINCT ai.appointmentId)
@@ -27,7 +25,6 @@ interface AppointmentInstanceRepository : ReadOnlyRepository<AppointmentInstance
       WHERE ai.appointmentDate BETWEEN :fromDate AND :toDate
         AND (:prisonerNumber IS NULL OR ai.prisonerNumber = :prisonerNumber)
         AND (:prisonCode IS NULL OR ai.prisonCode = :prisonCode)
-        AND (:locationId IS NULL OR ai.dpsLocationId = :locationId)
     """,
   )
   fun findAppointmentIdsBy(
@@ -35,7 +32,6 @@ interface AppointmentInstanceRepository : ReadOnlyRepository<AppointmentInstance
     toDate: LocalDate,
     prisonerNumber: String?,
     prisonCode: String?,
-    locationId: UUID?,
     pageable: Pageable,
   ): Page<Long>
 

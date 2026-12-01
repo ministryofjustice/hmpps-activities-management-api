@@ -10,7 +10,6 @@ import uk.gov.justice.digital.hmpps.hmppsactivitiesmanagementapi.repository.appo
 import uk.gov.justice.digital.hmpps.hmppsactivitiesmanagementapi.repository.findOrThrowNotFound
 import uk.gov.justice.digital.hmpps.hmppsactivitiesmanagementapi.util.checkCaseloadAccess
 import java.time.LocalDate
-import java.util.UUID
 
 @Service
 class AppointmentInstanceService(private val appointmentInstanceRepository: AppointmentInstanceRepository) {
@@ -24,7 +23,6 @@ class AppointmentInstanceService(private val appointmentInstanceRepository: Appo
     toDate: LocalDate,
     prisonerNumber: String?,
     prisonCode: String?,
-    locationId: UUID?,
     pageable: Pageable,
   ): PagedModel<Long> {
     require(toDate >= fromDate) { "To date must be on or after the from date" }
@@ -38,7 +36,6 @@ class AppointmentInstanceService(private val appointmentInstanceRepository: Appo
         toDate = toDate,
         prisonerNumber = prisonerNumber?.nullIfBlank(),
         prisonCode = prisonCode?.nullIfBlank(),
-        locationId = locationId,
         pageable = PageRequest.of(pageable.pageNumber, pageable.pageSize, sort),
       ),
     )

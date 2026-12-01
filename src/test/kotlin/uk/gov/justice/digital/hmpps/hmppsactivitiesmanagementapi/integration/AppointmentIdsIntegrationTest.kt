@@ -12,12 +12,12 @@ class AppointmentIdsIntegrationTest : ActivitiesIntegrationTestBase() {
 
   @Sql("classpath:test_data/seed-appointment-group-repeat-id-5.sql")
   @Test
-  fun `returns paged appointment IDs filtered by prisoner prison location and date range`() {
+  fun `returns paged appointment IDs filtered by prisoner and date range`() {
     val fromDate = LocalDate.now().minusDays(4)
     val toDate = LocalDate.now().plusDays(20)
 
-    val firstPage = getAppointmentIds(fromDate, toDate, "prisonerNumber=A1234BC&prisonCode=TPR&locationId=44444444-1111-2222-3333-444444444444&page=0&size=2")
-    val secondPage = getAppointmentIds(fromDate, toDate, "prisonerNumber=A1234BC&prisonCode=TPR&locationId=44444444-1111-2222-3333-444444444444&page=1&size=2")
+    val firstPage = getAppointmentIds(fromDate, toDate, "prisonerNumber=A1234BC&prisonCode=TPR&page=0&size=2")
+    val secondPage = getAppointmentIds(fromDate, toDate, "prisonerNumber=A1234BC&prisonCode=TPR&page=1&size=2")
 
     assertThat(firstPage.content).containsExactly(10L, 11L)
     assertThat(firstPage.page.totalElements).isEqualTo(4)
