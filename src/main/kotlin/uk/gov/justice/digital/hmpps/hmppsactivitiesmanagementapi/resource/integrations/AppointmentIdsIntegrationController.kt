@@ -23,7 +23,6 @@ import org.springframework.web.bind.annotation.RequestParam
 import org.springframework.web.bind.annotation.RestController
 import uk.gov.justice.digital.hmpps.hmppsactivitiesmanagementapi.service.appointment.AppointmentInstanceService
 import java.time.LocalDate
-import java.util.UUID
 
 @Tag(name = "Integrations - appointments")
 @RestController
@@ -68,9 +67,6 @@ class AppointmentIdsIntegrationController(private val appointmentInstanceService
     @RequestParam(required = false)
     @Parameter(description = "The prison code", example = "MDI")
     prisonCode: String?,
-    @RequestParam(required = false)
-    @Parameter(description = "The DPS location ID", example = "9485cf4a-750b-4d74-b594-59bacbcda247")
-    locationId: UUID?,
     @ParameterObject
     @PageableDefault(size = 20, page = 0, direction = Sort.Direction.ASC, sort = ["appointmentId"])
     pageable: Pageable,
@@ -79,7 +75,6 @@ class AppointmentIdsIntegrationController(private val appointmentInstanceService
     toDate = toDate,
     prisonerNumber = prisonerNumber,
     prisonCode = prisonCode,
-    locationId = locationId,
     pageable = pageable,
   )
 }
