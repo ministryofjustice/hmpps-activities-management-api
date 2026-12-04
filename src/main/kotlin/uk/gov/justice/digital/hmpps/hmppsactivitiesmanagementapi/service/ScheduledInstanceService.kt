@@ -7,8 +7,8 @@ import org.slf4j.Logger
 import org.slf4j.LoggerFactory
 import org.springframework.data.domain.PageRequest
 import org.springframework.data.domain.Pageable
+import org.springframework.data.domain.Slice
 import org.springframework.data.domain.Sort
-import org.springframework.data.web.PagedModel
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 import uk.gov.justice.digital.hmpps.hmppsactivitiesmanagementapi.common.LocalDateRange
@@ -256,28 +256,25 @@ class ScheduledInstanceService(
     log.info("Updated scheduled instance $instanceId")
   }
 
-  fun findActivityScheduleIdsBy(
+  fun findScheduledActivityIdsBy(
     fromDate: LocalDate,
     toDate: LocalDate,
     prisonCode: String?,
     prisonerNumber: String?,
     pageable: Pageable,
-  ): PagedModel<Long> {
+  ): Slice<Long> {
     require(toDate >= fromDate) { "To date must be on or after the from date" }
     pageable.sort.forEach { require(it.property in SORTABLE_PROPERTIES) { "Invalid sort property '${it.property}'" } }
 
     val sort = pageable.sort
       .takeIf { it.getOrderFor(SCHEDULE_INSTANCE_ID) != null }
       ?: pageable.sort.and(Sort.by(SCHEDULE_INSTANCE_ID))
-
-    return PagedModel(
-      prisonerScheduledActivityRepository.findAllIdsBy(
-        fromDate = fromDate,
-        toDate = toDate,
-        prisonCode = prisonCode?.nullIfBlank(),
-        prisonerNumber = prisonerNumber?.nullIfBlank(),
-        pageable = PageRequest.of(pageable.pageNumber, pageable.pageSize, sort),
-      ),
+    return prisonerScheduledActivityRepository.findAllIdsBy(
+      fromDate = fromDate,
+      toDate = toDate,
+      prisonCode = prisonCode?.nullIfBlank(),
+      prisonerNumber = prisonerNumber?.nullIfBlank(),
+      pageable = PageRequest.of(pageable.pageNumber, pageable.pageSize, sort),
     )
   }
 

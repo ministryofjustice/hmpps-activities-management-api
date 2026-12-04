@@ -8,6 +8,7 @@ import org.springframework.test.context.jdbc.Sql
 import org.springframework.test.web.reactive.server.expectBody
 import uk.gov.justice.digital.hmpps.hmppsactivitiesmanagementapi.repository.ActivityRepository
 import uk.gov.justice.digital.hmpps.hmppsactivitiesmanagementapi.repository.ActivityScheduleRepository
+import java.time.LocalDate
 
 class ActivityScheduleIdsIntegrationTest : ActivitiesIntegrationTestBase() {
 
@@ -24,15 +25,14 @@ class ActivityScheduleIdsIntegrationTest : ActivitiesIntegrationTestBase() {
     val secondPage = getScheduleIds("page=1&size=2")
 
     assertThat(firstPage.content).containsExactly(1L, 2L)
-    assertThat(firstPage.page.totalElements).isEqualTo(3)
-    assertThat(secondPage.content).containsExactly(3L)
+    assertThat(secondPage.content).containsExactly(4L)
   }
 
   @Sql("classpath:test_data/seed-activity-id-1.sql")
   @Test
   fun `date range filters schedule start dates inclusively`() {
-    assertThat(getScheduleIds(fromDate = "2022-10-10", toDate = "2022-10-10").content).containsExactly(1L, 2L, 3L)
-    assertThat(getScheduleIds(fromDate = "2022-10-11", toDate = "2022-10-11").content).isEmpty()
+    assertThat(getScheduleIds(fromDate = "2022-10-10", toDate = "2022-10-10").content).containsExactly(1L)
+    assertThat(getScheduleIds(fromDate = "2022-10-11", toDate = "2022-10-11").content).containsExactly(4L)
   }
 
   @Sql("classpath:test_data/seed-activity-id-1.sql")
@@ -54,7 +54,7 @@ class ActivityScheduleIdsIntegrationTest : ActivitiesIntegrationTestBase() {
   private fun getScheduleIds(
     filters: String = "",
     fromDate: String = "2022-10-10",
-    toDate: String = "2022-10-10",
+    toDate: String = LocalDate.now().toString(),
     expectedStatus: Int = 200,
   ): IdsResponse {
     val response = webTestClient.get()
@@ -68,11 +68,17 @@ class ActivityScheduleIdsIntegrationTest : ActivitiesIntegrationTestBase() {
       response.expectBody<IdsResponse>().returnResult().responseBody!!
         .also { assertThat(it.content).doesNotHaveDuplicates() }
     } else {
-      IdsResponse(emptyList(), PageMetadata(0, 0, 0, 0))
+      IdsResponse(emptyList(), 0, 0, true, true, 0, true)
     }
   }
 
-  data class IdsResponse(val content: List<Long>, val page: PageMetadata)
-
-  data class PageMetadata(val size: Int, val number: Int, val totalElements: Long, val totalPages: Int)
+  data class IdsResponse(
+    val content: List<Long>,
+    val size: Int,
+    val number: Int,
+    val first: Boolean,
+    val last: Boolean,
+    val numberOfElements: Int,
+    val empty: Boolean,
+  )
 }

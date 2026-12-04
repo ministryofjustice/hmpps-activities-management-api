@@ -13,16 +13,18 @@ import org.junit.jupiter.api.assertThrows
 import org.mockito.ArgumentMatchers.anyList
 import org.mockito.kotlin.any
 import org.mockito.kotlin.argumentCaptor
+import org.mockito.kotlin.eq
 import org.mockito.kotlin.mock
 import org.mockito.kotlin.never
 import org.mockito.kotlin.times
 import org.mockito.kotlin.verify
 import org.mockito.kotlin.verifyNoInteractions
 import org.mockito.kotlin.whenever
-import org.springframework.data.domain.PageImpl
 import org.springframework.data.domain.PageRequest
 import org.springframework.data.domain.Pageable
+import org.springframework.data.domain.SliceImpl
 import org.springframework.data.domain.Sort
+import org.springframework.data.domain.Sort.Order.desc
 import uk.gov.justice.digital.hmpps.hmppsactivitiesmanagementapi.common.LocalDateRange
 import uk.gov.justice.digital.hmpps.hmppsactivitiesmanagementapi.common.TimeSlot
 import uk.gov.justice.digital.hmpps.hmppsactivitiesmanagementapi.common.toPrisonerNumber
@@ -835,36 +837,42 @@ class ScheduledInstanceServiceTest {
   inner class GetScheduleInstanceIds {
 
     @Test
-    fun `searches schedule instance IDs with trimmed filters and a stable sort`() {
+    fun `find scheduled activity IDs with trimmed filters and a stable sort`() {
       val fromDate = LocalDate.parse("2026-11-01")
       val toDate = LocalDate.parse("2026-11-30")
       whenever(prisonerScheduledActivityRepository.findAllIdsBy(any(), any(), any(), any(), any()))
-        .thenReturn(PageImpl(listOf(1L)))
+        .thenReturn(
+          SliceImpl(
+            listOf(1L),
+            PageRequest.of(0, 20),
+            false,
+          ),
+        )
 
-      val response = service.findActivityScheduleIdsBy(
+      val response = service.findScheduledActivityIdsBy(
         fromDate = fromDate,
         toDate = toDate,
         prisonCode = " MDI ",
         prisonerNumber = " A1234AA ",
-        pageable = PageRequest.of(0, 20, Sort.by(Sort.Order.desc("startDate"))),
+        pageable = PageRequest.of(0, 20, Sort.by(desc("sessionDate"))),
       )
 
-      assertThat(response.content).containsExactly(1L)
+      assertThat(response.toList()).containsExactly(1L)
       val pageable = argumentCaptor<Pageable>()
       verify(prisonerScheduledActivityRepository).findAllIdsBy(
-        org.mockito.kotlin.eq(fromDate),
-        org.mockito.kotlin.eq(toDate),
-        org.mockito.kotlin.eq("MDI"),
-        org.mockito.kotlin.eq("A1234AA"),
+        eq(fromDate),
+        eq(toDate),
+        eq("MDI"),
+        eq("A1234AA"),
         pageable.capture(),
       )
-      assertThat(pageable.firstValue.sort.map { it.property }).containsExactly("startDate", "activityScheduleId")
+      assertThat(pageable.firstValue.sort.map { it.property }).containsExactly("sessionDate", "scheduledInstanceId")
     }
 
     @Test
     fun `rejects a to date before the from date`() {
       assertThatThrownBy {
-        service.findActivityScheduleIdsBy(
+        service.findScheduledActivityIdsBy(
           fromDate = LocalDate.parse("2026-11-02"),
           toDate = LocalDate.parse("2026-11-01"),
           prisonCode = null,
@@ -878,7 +886,7 @@ class ScheduledInstanceServiceTest {
     @Test
     fun `rejects an unsupported sort property`() {
       assertThatThrownBy {
-        service.findActivityScheduleIdsBy(
+        service.findScheduledActivityIdsBy(
           fromDate = LocalDate.parse("2026-11-01"),
           toDate = LocalDate.parse("2026-11-30"),
           prisonCode = null,

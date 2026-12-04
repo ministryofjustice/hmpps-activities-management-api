@@ -2,9 +2,6 @@ package uk.gov.justice.digital.hmpps.hmppsactivitiesmanagementapi.resource.integ
 
 import io.swagger.v3.oas.annotations.Operation
 import io.swagger.v3.oas.annotations.Parameter
-import io.swagger.v3.oas.annotations.Parameters
-import io.swagger.v3.oas.annotations.enums.ParameterIn
-import io.swagger.v3.oas.annotations.media.ArraySchema
 import io.swagger.v3.oas.annotations.media.Content
 import io.swagger.v3.oas.annotations.media.Schema
 import io.swagger.v3.oas.annotations.responses.ApiResponse
@@ -12,6 +9,7 @@ import io.swagger.v3.oas.annotations.responses.ApiResponses
 import io.swagger.v3.oas.annotations.tags.Tag
 import org.springdoc.core.annotations.ParameterObject
 import org.springframework.data.domain.Pageable
+import org.springframework.data.domain.Slice
 import org.springframework.data.domain.Sort
 import org.springframework.data.web.PageableDefault
 import org.springframework.data.web.PagedModel
@@ -35,16 +33,6 @@ class SchedulesIntegrationController(private val service: ScheduledInstanceServi
     description = "The date range is mandatory and matches schedule start dates inclusively. All other filters are optional and combined with AND.",
   )
   @GetMapping("/activity-schedules/ids")
-  @Parameters(
-    Parameter(name = "page", `in` = ParameterIn.QUERY, description = "Zero-based page index (0..N)", schema = Schema(type = "integer", defaultValue = "0")),
-    Parameter(name = "size", `in` = ParameterIn.QUERY, description = "The size of the page to be returned", schema = Schema(type = "integer", defaultValue = "20")),
-    Parameter(
-      name = "sort",
-      `in` = ParameterIn.QUERY,
-      description = "Sort criteria in the format property,(asc|desc). Sortable properties: activityScheduleId, startDate. Defaults to activityScheduleId,asc. If activityScheduleId is not explicitly specified, it is automatically appended as a secondary sort key in ascending order.",
-      array = ArraySchema(schema = Schema(type = "string")),
-    ),
-  )
   @ApiResponses(
     value = [
       ApiResponse(
@@ -76,9 +64,9 @@ class SchedulesIntegrationController(private val service: ScheduledInstanceServi
     @Parameter(description = "The prisoner number", example = "A1234AA")
     prisonerNumber: String?,
     @ParameterObject
-    @PageableDefault(size = 20, page = 0, direction = Sort.Direction.ASC, sort = ["activityScheduleId"])
+    @PageableDefault(size = 20, page = 0, direction = Sort.Direction.ASC, sort = ["scheduledInstanceId"])
     pageable: Pageable,
-  ): PagedModel<Long> = service.findActivityScheduleIdsBy(
+  ): Slice<Long> = service.findScheduledActivityIdsBy(
     fromDate = fromDate,
     toDate = toDate,
     prisonCode = prisonCode,
