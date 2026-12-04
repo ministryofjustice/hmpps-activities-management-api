@@ -890,11 +890,17 @@ class ActivityService(
     newPay: List<ActivityPayCreateRequest>,
   ) {
     val oldPay = activity.activityPay()
-    val hasReplacement = newPay.any { newRate ->
+    val replacement = newPay.find { newRate ->
       oldPay.none { existing ->
         existing.payBand.prisonPayBandId == newRate.payBandId &&
           existing.incentiveNomisCode == newRate.incentiveNomisCode
       }
+    }
+    val hasReplacement = replacement != null && oldPay.all { existing ->
+      newPay.any {
+        it.payBandId == existing.payBand.prisonPayBandId &&
+          it.incentiveNomisCode == existing.incentiveNomisCode
+      } || existing.incentiveNomisCode == replacement.incentiveNomisCode
     }
 
     if (hasReplacement) return
