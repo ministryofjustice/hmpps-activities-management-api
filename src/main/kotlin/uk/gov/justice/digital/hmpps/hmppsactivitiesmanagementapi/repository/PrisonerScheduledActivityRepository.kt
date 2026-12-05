@@ -1,5 +1,7 @@
 package uk.gov.justice.digital.hmpps.hmppsactivitiesmanagementapi.repository
 
+import org.springframework.data.domain.Pageable
+import org.springframework.data.domain.Slice
 import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.data.jpa.repository.Query
 import uk.gov.justice.digital.hmpps.hmppsactivitiesmanagementapi.common.TimeSlot
@@ -18,6 +20,23 @@ interface PrisonerScheduledActivityRepository : JpaRepository<PrisonerScheduledA
   fun getAllByScheduledInstanceId(id: Long): List<PrisonerScheduledActivity>
 
   fun getAllByScheduledInstanceIdIn(ids: List<Long>): List<PrisonerScheduledActivity>
+
+  @Query(
+    value = """
+      select distinct psa.scheduledInstanceId
+      from PrisonerScheduledActivity psa
+      where psa.sessionDate between :fromDate and :toDate
+      and (:prisonCode is null or psa.prisonCode = :prisonCode)
+      and (:prisonerNumber is null or psa.prisonerNumber = :prisonerNumber)
+    """,
+  )
+  fun findAllIdsBy(
+    fromDate: LocalDate,
+    toDate: LocalDate,
+    prisonCode: String?,
+    prisonerNumber: String?,
+    pageable: Pageable,
+  ): Slice<Long>
 
   fun getByScheduledInstanceIdAndPrisonerNumber(id: Long, prisonerNUmber: String): Optional<PrisonerScheduledActivity>
 
