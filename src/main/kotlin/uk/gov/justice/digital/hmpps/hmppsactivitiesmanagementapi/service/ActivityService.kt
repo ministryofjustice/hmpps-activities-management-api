@@ -896,12 +896,14 @@ class ActivityService(
           existing.incentiveNomisCode == newRate.incentiveNomisCode
       }
     }
-    val hasReplacement = replacement != null && oldPay.all { existing ->
-      newPay.any {
-        it.payBandId == existing.payBand.prisonPayBandId &&
-          it.incentiveNomisCode == existing.incentiveNomisCode
-      } || existing.incentiveNomisCode == replacement.incentiveNomisCode
-    }
+    val hasReplacement = replacement != null &&
+      oldPay.all { existing ->
+        newPay.any {
+          it.payBandId == existing.payBand.prisonPayBandId &&
+            it.incentiveNomisCode == existing.incentiveNomisCode
+        } ||
+          existing.incentiveNomisCode == replacement.incentiveNomisCode
+      }
 
     if (hasReplacement) return
 
