@@ -68,17 +68,12 @@ class ActivityScheduleIdsIntegrationTest : ActivitiesIntegrationTestBase() {
       response.expectBody<IdsResponse>().returnResult().responseBody!!
         .also { assertThat(it.content).doesNotHaveDuplicates() }
     } else {
-      IdsResponse(emptyList(), 0, 0, true, true, 0, true)
+      IdsResponse(emptyList(), true)
     }
   }
 
   data class IdsResponse(
     val content: List<Long>,
-    val size: Int,
-    val number: Int,
-    val first: Boolean,
     val last: Boolean,
-    val numberOfElements: Int,
-    val empty: Boolean,
   )
 }
