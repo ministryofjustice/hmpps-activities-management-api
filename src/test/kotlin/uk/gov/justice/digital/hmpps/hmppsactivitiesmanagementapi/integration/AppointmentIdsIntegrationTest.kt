@@ -28,12 +28,12 @@ class AppointmentIdsIntegrationTest : ActivitiesIntegrationTestBase() {
     assertThat(secondPage.content).containsExactly(24L, 26L)
     assertThat(
       getAppointmentIds(fromDate, toDate, "prisonerNumber=A1234BC").content,
-    ).containsExactly(20L,22L,24L,26L)
+    ).containsExactly(20L, 22L, 24L, 26L)
     assertThat(
       getAppointmentIds(
         fromDate,
         toDate,
-        "prisonerNumber=B2345CD"
+        "prisonerNumber=B2345CD",
       ).content,
     ).containsExactly(21L, 23L, 25L, 27L)
     assertThat(getAppointmentIds(fromDate, toDate, "prisonerNumber=Z9999ZZ").content).isEmpty()
