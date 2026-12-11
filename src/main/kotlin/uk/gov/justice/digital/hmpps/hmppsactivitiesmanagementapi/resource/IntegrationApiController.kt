@@ -2,13 +2,20 @@ package uk.gov.justice.digital.hmpps.hmppsactivitiesmanagementapi.resource
 
 import io.swagger.v3.oas.annotations.Operation
 import io.swagger.v3.oas.annotations.Parameter
+import io.swagger.v3.oas.annotations.Parameters
+import io.swagger.v3.oas.annotations.enums.ParameterIn
 import io.swagger.v3.oas.annotations.media.ArraySchema
 import io.swagger.v3.oas.annotations.media.Content
 import io.swagger.v3.oas.annotations.media.Schema
 import io.swagger.v3.oas.annotations.responses.ApiResponse
 import io.swagger.v3.oas.annotations.responses.ApiResponses
 import jakarta.validation.Valid
+import org.springdoc.core.annotations.ParameterObject
 import org.springframework.data.domain.Page
+import org.springframework.data.domain.Pageable
+import org.springframework.data.domain.Slice
+import org.springframework.data.domain.Sort
+import org.springframework.data.web.PageableDefault
 import org.springframework.format.annotation.DateTimeFormat
 import org.springframework.http.HttpStatus
 import org.springframework.http.MediaType
@@ -44,6 +51,7 @@ import uk.gov.justice.digital.hmpps.hmppsactivitiesmanagementapi.service.Activit
 import uk.gov.justice.digital.hmpps.hmppsactivitiesmanagementapi.service.AttendancesService
 import uk.gov.justice.digital.hmpps.hmppsactivitiesmanagementapi.service.ScheduledInstanceService
 import uk.gov.justice.digital.hmpps.hmppsactivitiesmanagementapi.service.WaitingListService
+import uk.gov.justice.digital.hmpps.hmppsactivitiesmanagementapi.service.appointment.AppointmentInstanceService
 import uk.gov.justice.digital.hmpps.hmppsactivitiesmanagementapi.service.appointment.AppointmentSearchService
 import uk.gov.justice.digital.hmpps.hmppsactivitiesmanagementapi.service.refdata.AttendanceReasonService
 import uk.gov.justice.digital.hmpps.hmppsactivitiesmanagementapi.service.refdata.PrisonRegimeService
@@ -62,6 +70,7 @@ class IntegrationApiController(
   private val waitingListService: WaitingListService,
   private val prisonRegimeService: PrisonRegimeService,
   private val appointmentSearchService: AppointmentSearchService,
+  private val appointmentInstanceService: AppointmentInstanceService,
 ) {
   @Operation(
     summary = "Get the list of deallocation reasons",
@@ -792,4 +801,54 @@ class IntegrationApiController(
     request: AppointmentSearchRequest,
     principal: Principal,
   ): List<AppointmentSearchResult> = appointmentSearchService.searchAppointments(prisonCode, request, principal)
+
+  @Operation(
+    summary = "Return a slice of appointment IDs matching the supplied criteria",
+    description = "The date range is mandatory and inclusive. All other filters are optional and combined with AND. " +
+      "IDs are distinct appointment IDs, even when an appointment has multiple attendees.",
+  )
+  @GetMapping("/appointments/ids")
+  @Parameters(
+    Parameter(name = "page", `in` = ParameterIn.QUERY, description = "Zero-based slice index", schema = Schema(type = "integer", defaultValue = "0")),
+    Parameter(name = "size", `in` = ParameterIn.QUERY, description = "The size of the slice to be returned", schema = Schema(type = "integer", defaultValue = "20")),
+    Parameter(
+      name = "sort",
+      `in` = ParameterIn.QUERY,
+      description = "Sort criteria in the format appointmentId,(asc|desc). Defaults to appointmentId,asc.",
+      array = ArraySchema(schema = Schema(type = "string")),
+    ),
+  )
+  @ApiResponses(
+    value = [
+      ApiResponse(responseCode = "200", description = "A slice of matching appointment IDs"),
+      ApiResponse(responseCode = "400", description = "Invalid request parameters"),
+    ],
+  )
+  @PreAuthorize("hasRole('ACTIVITIES__HMPPS_INTEGRATION_API')")
+  fun findAppointmentIds(
+    @RequestParam
+    @Parameter(description = "The earliest appointment date in ISO format (YYYY-MM-DD)", example = "2026-11-01", required = true)
+    @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
+    fromDate: LocalDate,
+    @RequestParam
+    @Parameter(description = "The latest appointment date in ISO format (YYYY-MM-DD)", example = "2026-11-30", required = true)
+    @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
+    toDate: LocalDate,
+    @RequestParam(required = false)
+    @Parameter(description = "The prisoner number", example = "A1234AA")
+    prisonerNumber: String?,
+    @RequestParam(required = false)
+    @Parameter(description = "The prison code", example = "MDI")
+    prisonCode: String?,
+    @ParameterObject
+    @Parameter(description = "Sort criteria in the format appointmentInstanceId,(asc|desc). Defaults to appointmentInstanceId,asc.")
+    @PageableDefault(size = 20, page = 0, direction = Sort.Direction.ASC, sort = ["appointmentInstanceId"])
+    pageable: Pageable,
+  ): Slice<Long> = appointmentInstanceService.getAppointmentIds(
+    fromDate = fromDate,
+    toDate = toDate,
+    prisonerNumber = prisonerNumber,
+    prisonCode = prisonCode,
+    pageable = pageable,
+  )
 }
