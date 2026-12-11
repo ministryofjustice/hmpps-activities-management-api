@@ -9,9 +9,9 @@ import org.mockito.kotlin.eq
 import org.mockito.kotlin.mock
 import org.mockito.kotlin.verify
 import org.mockito.kotlin.whenever
-import org.springframework.data.domain.PageImpl
 import org.springframework.data.domain.PageRequest
 import org.springframework.data.domain.Pageable
+import org.springframework.data.domain.SliceImpl
 import org.springframework.data.domain.Sort
 import uk.gov.justice.digital.hmpps.hmppsactivitiesmanagementapi.repository.appointment.AppointmentInstanceRepository
 import java.time.LocalDate
@@ -26,14 +26,14 @@ class AppointmentInstanceServiceTest {
     val fromDate = LocalDate.parse("2026-11-01")
     val toDate = LocalDate.parse("2026-11-30")
     whenever(repository.findAppointmentIdsBy(any(), any(), any(), any(), any()))
-      .thenReturn(PageImpl(listOf(10L)))
+      .thenReturn(SliceImpl(listOf(10L)))
 
     val result = service.getAppointmentIds(
       fromDate = fromDate,
       toDate = toDate,
       prisonerNumber = " A1234AA ",
       prisonCode = " MDI ",
-      pageable = PageRequest.of(0, 20, Sort.by("appointmentId")),
+      pageable = PageRequest.of(0, 20, Sort.by("appointmentInstanceId")),
     )
 
     assertThat(result.content).containsExactly(10L)
@@ -45,7 +45,7 @@ class AppointmentInstanceServiceTest {
       eq("MDI"),
       pageable.capture(),
     )
-    assertThat(pageable.firstValue.sort.getOrderFor("appointmentId")).isNotNull
+    assertThat(pageable.firstValue.sort.getOrderFor("appointmentInstanceId")).isNotNull
   }
 
   @Test

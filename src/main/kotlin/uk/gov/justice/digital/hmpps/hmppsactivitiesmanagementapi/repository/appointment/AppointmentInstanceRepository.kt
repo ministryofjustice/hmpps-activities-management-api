@@ -1,7 +1,7 @@
 package uk.gov.justice.digital.hmpps.hmppsactivitiesmanagementapi.repository.appointment
 
-import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
+import org.springframework.data.domain.Slice
 import org.springframework.data.jpa.repository.Query
 import uk.gov.justice.digital.hmpps.hmppsactivitiesmanagementapi.entity.appointment.AppointmentInstance
 import uk.gov.justice.digital.hmpps.hmppsactivitiesmanagementapi.repository.ReadOnlyRepository
@@ -13,14 +13,7 @@ import org.springframework.stereotype.Repository as RepositoryAnnotation
 interface AppointmentInstanceRepository : ReadOnlyRepository<AppointmentInstance, Long> {
   @Query(
     value = """
-      SELECT DISTINCT ai.appointmentInstanceId
-      FROM AppointmentInstance ai
-      WHERE ai.appointmentDate BETWEEN :fromDate AND :toDate
-        AND (:prisonerNumber IS NULL OR ai.prisonerNumber = :prisonerNumber)
-        AND (:prisonCode IS NULL OR ai.prisonCode = :prisonCode)
-    """,
-    countQuery = """
-      SELECT COUNT(DISTINCT ai.appointmentInstanceId)
+      SELECT ai.appointmentInstanceId
       FROM AppointmentInstance ai
       WHERE ai.appointmentDate BETWEEN :fromDate AND :toDate
         AND (:prisonerNumber IS NULL OR ai.prisonerNumber = :prisonerNumber)
@@ -33,7 +26,7 @@ interface AppointmentInstanceRepository : ReadOnlyRepository<AppointmentInstance
     prisonerNumber: String?,
     prisonCode: String?,
     pageable: Pageable,
-  ): Page<Long>
+  ): Slice<Long>
 
   @Query(
     value =
