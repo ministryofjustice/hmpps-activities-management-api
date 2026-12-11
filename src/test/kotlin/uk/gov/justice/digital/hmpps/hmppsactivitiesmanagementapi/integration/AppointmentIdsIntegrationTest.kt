@@ -19,12 +19,23 @@ class AppointmentIdsIntegrationTest : ActivitiesIntegrationTestBase() {
     val firstPage = getAppointmentIds(fromDate, toDate, "prisonerNumber=A1234BC&prisonCode=TPR&page=0&size=2")
     val secondPage = getAppointmentIds(fromDate, toDate, "prisonerNumber=A1234BC&prisonCode=TPR&page=1&size=2")
 
-    assertThat(firstPage.content).containsExactly(10L, 11L)
-    assertThat(firstPage.page.totalElements).isEqualTo(4)
-    assertThat(secondPage.content).containsExactly(12L, 13L)
+    assertThat(firstPage.content).containsExactly(20L, 22L)
+    assertThat(firstPage.first).isTrue()
+    assertThat(firstPage.last).isFalse()
+
+    assertThat(secondPage.first).isFalse()
+    assertThat(secondPage.last).isTrue()
+    assertThat(secondPage.content).containsExactly(24L, 26L)
     assertThat(
-      getAppointmentIds(fromDate, toDate, "prisonerNumber=B2345CD").content,
-    ).containsExactly(10L, 11L, 12L, 13L)
+      getAppointmentIds(fromDate, toDate, "prisonerNumber=A1234BC").content,
+    ).containsExactly(20L,22L,24L,26L)
+    assertThat(
+      getAppointmentIds(
+        fromDate,
+        toDate,
+        "prisonerNumber=B2345CD"
+      ).content,
+    ).containsExactly(21L, 23L, 25L, 27L)
     assertThat(getAppointmentIds(fromDate, toDate, "prisonerNumber=Z9999ZZ").content).isEmpty()
   }
 
@@ -56,7 +67,11 @@ class AppointmentIdsIntegrationTest : ActivitiesIntegrationTestBase() {
     .expectBody<IdsResponse>()
     .returnResult().responseBody!!
 
-  data class IdsResponse(val content: List<Long>, val page: PageMetadata)
-
-  data class PageMetadata(val size: Int, val number: Int, val totalElements: Long, val totalPages: Int)
+  data class IdsResponse(
+    val content: List<Long>,
+    val first: Boolean,
+    val last: Boolean,
+    val size: Int,
+    val number: Int,
+  )
 }

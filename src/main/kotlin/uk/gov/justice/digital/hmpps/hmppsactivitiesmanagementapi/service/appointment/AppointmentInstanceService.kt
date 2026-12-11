@@ -2,8 +2,8 @@ package uk.gov.justice.digital.hmpps.hmppsactivitiesmanagementapi.service.appoin
 
 import org.springframework.data.domain.PageRequest
 import org.springframework.data.domain.Pageable
+import org.springframework.data.domain.Slice
 import org.springframework.data.domain.Sort
-import org.springframework.data.web.PagedModel
 import org.springframework.stereotype.Service
 import uk.gov.justice.digital.hmpps.hmppsactivitiesmanagementapi.model.AppointmentInstance
 import uk.gov.justice.digital.hmpps.hmppsactivitiesmanagementapi.repository.appointment.AppointmentInstanceRepository
@@ -15,7 +15,7 @@ import java.time.LocalDate
 class AppointmentInstanceService(private val appointmentInstanceRepository: AppointmentInstanceRepository) {
 
   private companion object {
-    const val APPOINTMENT_ID = "appointmentId"
+    const val APPOINTMENT_ID = "appointmentInstanceId"
   }
 
   fun getAppointmentIds(
@@ -24,20 +24,18 @@ class AppointmentInstanceService(private val appointmentInstanceRepository: Appo
     prisonerNumber: String?,
     prisonCode: String?,
     pageable: Pageable,
-  ): PagedModel<Long> {
+  ): Slice<Long> {
     require(toDate >= fromDate) { "To date must be on or after the from date" }
     pageable.sort.forEach { require(it.property == APPOINTMENT_ID) { "Invalid sort property '${it.property}'" } }
 
     val sort = pageable.sort.takeIf { it.isSorted } ?: Sort.by(APPOINTMENT_ID)
 
-    return PagedModel(
-      appointmentInstanceRepository.findAppointmentIdsBy(
-        fromDate = fromDate,
-        toDate = toDate,
-        prisonerNumber = prisonerNumber?.nullIfBlank(),
-        prisonCode = prisonCode?.nullIfBlank(),
-        pageable = PageRequest.of(pageable.pageNumber, pageable.pageSize, sort),
-      ),
+    return appointmentInstanceRepository.findAppointmentIdsBy(
+      fromDate = fromDate,
+      toDate = toDate,
+      prisonerNumber = prisonerNumber?.nullIfBlank(),
+      prisonCode = prisonCode?.nullIfBlank(),
+      pageable = PageRequest.of(pageable.pageNumber, pageable.pageSize, sort),
     )
   }
 

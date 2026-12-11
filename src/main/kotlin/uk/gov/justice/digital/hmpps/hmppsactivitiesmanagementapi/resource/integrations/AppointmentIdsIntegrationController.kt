@@ -11,9 +11,9 @@ import io.swagger.v3.oas.annotations.responses.ApiResponses
 import io.swagger.v3.oas.annotations.tags.Tag
 import org.springdoc.core.annotations.ParameterObject
 import org.springframework.data.domain.Pageable
+import org.springframework.data.domain.Slice
 import org.springframework.data.domain.Sort
 import org.springframework.data.web.PageableDefault
-import org.springframework.data.web.PagedModel
 import org.springframework.format.annotation.DateTimeFormat
 import org.springframework.http.MediaType
 import org.springframework.security.access.prepost.PreAuthorize
@@ -30,14 +30,14 @@ import java.time.LocalDate
 class AppointmentIdsIntegrationController(private val appointmentInstanceService: AppointmentInstanceService) {
 
   @Operation(
-    summary = "Return a paged list of appointment IDs matching the supplied criteria",
+    summary = "Return a slice of appointment IDs matching the supplied criteria",
     description = "The date range is mandatory and inclusive. All other filters are optional and combined with AND. " +
       "IDs are distinct appointment IDs, even when an appointment has multiple attendees.",
   )
   @GetMapping("/ids")
   @Parameters(
-    Parameter(name = "page", `in` = ParameterIn.QUERY, description = "Zero-based page index (0..N)", schema = Schema(type = "integer", defaultValue = "0")),
-    Parameter(name = "size", `in` = ParameterIn.QUERY, description = "The size of the page to be returned", schema = Schema(type = "integer", defaultValue = "20")),
+    Parameter(name = "page", `in` = ParameterIn.QUERY, description = "Zero-based slice index", schema = Schema(type = "integer", defaultValue = "0")),
+    Parameter(name = "size", `in` = ParameterIn.QUERY, description = "The size of the slice to be returned", schema = Schema(type = "integer", defaultValue = "20")),
     Parameter(
       name = "sort",
       `in` = ParameterIn.QUERY,
@@ -47,7 +47,7 @@ class AppointmentIdsIntegrationController(private val appointmentInstanceService
   )
   @ApiResponses(
     value = [
-      ApiResponse(responseCode = "200", description = "A paginated list of matching appointment IDs"),
+      ApiResponse(responseCode = "200", description = "A slice of matching appointment IDs"),
       ApiResponse(responseCode = "400", description = "Invalid request parameters"),
     ],
   )
@@ -68,9 +68,10 @@ class AppointmentIdsIntegrationController(private val appointmentInstanceService
     @Parameter(description = "The prison code", example = "MDI")
     prisonCode: String?,
     @ParameterObject
-    @PageableDefault(size = 20, page = 0, direction = Sort.Direction.ASC, sort = ["appointmentId"])
+    @Parameter(description = "Sort criteria in the format appointmentInstanceId,(asc|desc). Defaults to appointmentInstanceId,asc.")
+    @PageableDefault(size = 20, page = 0, direction = Sort.Direction.ASC, sort = ["appointmentInstanceId"])
     pageable: Pageable,
-  ): PagedModel<Long> = appointmentInstanceService.getAppointmentIds(
+  ): Slice<Long> = appointmentInstanceService.getAppointmentIds(
     fromDate = fromDate,
     toDate = toDate,
     prisonerNumber = prisonerNumber,
