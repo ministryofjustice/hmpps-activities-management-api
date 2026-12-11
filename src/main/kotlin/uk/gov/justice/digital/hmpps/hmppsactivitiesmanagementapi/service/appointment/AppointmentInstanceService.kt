@@ -18,7 +18,7 @@ class AppointmentInstanceService(private val appointmentInstanceRepository: Appo
     const val APPOINTMENT_ID = "appointmentId"
   }
 
-  fun searchForAppointmentIds(
+  fun getAppointmentIds(
     fromDate: LocalDate,
     toDate: LocalDate,
     prisonerNumber: String?,

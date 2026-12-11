@@ -28,7 +28,7 @@ class AppointmentInstanceServiceTest {
     whenever(repository.findAppointmentIdsBy(any(), any(), any(), any(), any()))
       .thenReturn(PageImpl(listOf(10L)))
 
-    val result = service.searchForAppointmentIds(
+    val result = service.getAppointmentIds(
       fromDate = fromDate,
       toDate = toDate,
       prisonerNumber = " A1234AA ",
@@ -51,7 +51,7 @@ class AppointmentInstanceServiceTest {
   @Test
   fun `rejects a to date before the from date`() {
     assertThatThrownBy {
-      service.searchForAppointmentIds(
+      service.getAppointmentIds(
         fromDate = LocalDate.parse("2026-11-02"),
         toDate = LocalDate.parse("2026-11-01"),
         prisonerNumber = null,
@@ -65,7 +65,7 @@ class AppointmentInstanceServiceTest {
   @Test
   fun `rejects unsupported sort property`() {
     assertThatThrownBy {
-      service.searchForAppointmentIds(
+      service.getAppointmentIds(
         fromDate = LocalDate.parse("2026-11-01"),
         toDate = LocalDate.parse("2026-11-30"),
         prisonerNumber = null,

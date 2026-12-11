@@ -13,14 +13,14 @@ import org.springframework.stereotype.Repository as RepositoryAnnotation
 interface AppointmentInstanceRepository : ReadOnlyRepository<AppointmentInstance, Long> {
   @Query(
     value = """
-      SELECT DISTINCT ai.appointmentId
+      SELECT DISTINCT ai.appointmentInstanceId
       FROM AppointmentInstance ai
       WHERE ai.appointmentDate BETWEEN :fromDate AND :toDate
         AND (:prisonerNumber IS NULL OR ai.prisonerNumber = :prisonerNumber)
         AND (:prisonCode IS NULL OR ai.prisonCode = :prisonCode)
     """,
     countQuery = """
-      SELECT COUNT(DISTINCT ai.appointmentId)
+      SELECT COUNT(DISTINCT ai.appointmentInstanceId)
       FROM AppointmentInstance ai
       WHERE ai.appointmentDate BETWEEN :fromDate AND :toDate
         AND (:prisonerNumber IS NULL OR ai.prisonerNumber = :prisonerNumber)
