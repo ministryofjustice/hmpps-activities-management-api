@@ -70,7 +70,7 @@ class AppointmentIdsIntegrationController(private val appointmentInstanceService
     @ParameterObject
     @PageableDefault(size = 20, page = 0, direction = Sort.Direction.ASC, sort = ["appointmentId"])
     pageable: Pageable,
-  ): PagedModel<Long> = appointmentInstanceService.searchForAppointmentIds(
+  ): PagedModel<Long> = appointmentInstanceService.getAppointmentIds(
     fromDate = fromDate,
     toDate = toDate,
     prisonerNumber = prisonerNumber,
