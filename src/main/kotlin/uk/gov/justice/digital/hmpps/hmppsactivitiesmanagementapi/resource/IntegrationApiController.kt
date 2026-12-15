@@ -803,9 +803,9 @@ class IntegrationApiController(
   ): List<AppointmentSearchResult> = appointmentSearchService.searchAppointments(prisonCode, request, principal)
 
   @Operation(
-    summary = "Return a slice of appointment IDs matching the supplied criteria",
+    summary = "Return a slice of appointment instance IDs, one per attendee matching the supplied criteria",
     description = "The date range is mandatory and inclusive. All other filters are optional and combined with AND. " +
-      "IDs are distinct appointment IDs, even when an appointment has multiple attendees.",
+      "IDs are unique appointment instance IDs",
   )
   @GetMapping("/appointments/ids")
   @Parameters(
@@ -814,7 +814,7 @@ class IntegrationApiController(
     Parameter(
       name = "sort",
       `in` = ParameterIn.QUERY,
-      description = "Sort criteria in the format appointmentId,(asc|desc). Defaults to appointmentId,asc.",
+      description = "Sort criteria in the format appointmentInstanceId,(asc|desc). Defaults to appointmentInstanceId,asc.",
       array = ArraySchema(schema = Schema(type = "string")),
     ),
   )
