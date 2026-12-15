@@ -63,6 +63,6 @@ class AppointmentInstanceController(
     ],
   )
   @CaseloadHeader
-  @PreAuthorize("hasAnyRole('PRISON', 'ACTIVITY_ADMIN', 'NOMIS_ACTIVITIES', 'ACTIVITIES_MANAGEMENT__RO', 'APPOINTMENTS__APPOINTMENTS_INSTANCE_RO')")
+  @PreAuthorize("hasAnyRole('PRISON', 'ACTIVITY_ADMIN', 'NOMIS_ACTIVITIES', 'ACTIVITIES_MANAGEMENT__RO', 'APPOINTMENTS__APPOINTMENT_INSTANCE_RO')")
   fun getAppointmentInstanceById(@PathVariable("appointmentInstanceId") appointmentInstanceId: Long): AppointmentInstance = appointmentInstanceService.getAppointmentInstanceById(appointmentInstanceId)
 }
