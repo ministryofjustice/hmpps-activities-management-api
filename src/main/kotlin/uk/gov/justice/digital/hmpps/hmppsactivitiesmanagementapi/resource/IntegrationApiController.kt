@@ -824,7 +824,7 @@ class IntegrationApiController(
       ApiResponse(responseCode = "400", description = "Invalid request parameters"),
     ],
   )
-  @PreAuthorize("hasRole('ACTIVITIES__HMPPS_INTEGRATION_API')")
+  @PreAuthorize("hasRole('APPOINTMENTS__APPOINTMENTS_INSTANCE_SEARCH')")
   fun findAppointmentIds(
     @RequestParam
     @Parameter(description = "The earliest appointment date in ISO format (YYYY-MM-DD)", example = "2026-11-01", required = true)

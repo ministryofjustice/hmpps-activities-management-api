@@ -5,7 +5,7 @@ import org.junit.jupiter.api.Test
 import org.springframework.http.MediaType
 import org.springframework.test.context.jdbc.Sql
 import org.springframework.test.web.reactive.server.expectBody
-import uk.gov.justice.digital.hmpps.hmppsactivitiesmanagementapi.resource.ROLE_HMPPS_INTEGRATION_API
+import uk.gov.justice.digital.hmpps.hmppsactivitiesmanagementapi.resource.APPOINTMENTS__APPOINTMENTS_INSTANCE_SEARCH
 import java.time.LocalDate
 
 class AppointmentIdsIntegrationTest : ActivitiesIntegrationTestBase() {
@@ -43,7 +43,7 @@ class AppointmentIdsIntegrationTest : ActivitiesIntegrationTestBase() {
   fun `rejects invalid date range and requires integration API role`() {
     webTestClient.get()
       .uri("/integration-api/appointments/ids?fromDate=2026-11-02&toDate=2026-11-01")
-      .headers(setAuthorisationAsClient(roles = listOf(ROLE_HMPPS_INTEGRATION_API)))
+      .headers(setAuthorisationAsClient(roles = listOf(APPOINTMENTS__APPOINTMENTS_INSTANCE_SEARCH)))
       .exchange()
       .expectStatus().isBadRequest
 
@@ -61,7 +61,7 @@ class AppointmentIdsIntegrationTest : ActivitiesIntegrationTestBase() {
   ): IdsResponse = webTestClient.get()
     .uri("/integration-api/appointments/ids?fromDate=$fromDate&toDate=$toDate&$filters")
     .accept(MediaType.APPLICATION_JSON)
-    .headers(setAuthorisationAsClient(roles = listOf(ROLE_HMPPS_INTEGRATION_API)))
+    .headers(setAuthorisationAsClient(roles = listOf(APPOINTMENTS__APPOINTMENTS_INSTANCE_SEARCH)))
     .exchange()
     .expectStatus().isOk
     .expectBody<IdsResponse>()
