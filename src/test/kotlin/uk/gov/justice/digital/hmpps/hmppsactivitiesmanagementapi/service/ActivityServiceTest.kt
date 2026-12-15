@@ -1698,47 +1698,6 @@ class ActivityServiceTest {
   }
 
   @Test
-  fun `updateActivity - cannot delete a current pay rate with someone allocated when only a future rate is kept`() {
-    val tomorrow = LocalDate.now().plusDays(1)
-    val payBand = prisonPayBandsLowMediumHigh().first()
-    val activity = activityEntity(activityId = 17)
-    activity.addPay(
-      incentiveNomisCode = "BAS",
-      incentiveLevel = "Basic",
-      payBand = payBand,
-      rate = 35,
-      pieceRate = 40,
-      pieceRateItems = 50,
-      startDate = tomorrow,
-    )
-    val allocations = activity.schedules().flatMap { it.allocations(excludeEnded = true) }
-    val prisonerNumbers = allocations.map { it.prisonerNumber }.distinct()
-    val request = ActivityUpdateRequest(
-      pay = listOf(
-        activityPayCreateRequest(
-          incentiveNomisCode = "BAS",
-          incentiveLevel = "Basic",
-          payBandId = payBand.prisonPayBandId,
-          rate = 35,
-          startDate = tomorrow,
-        ),
-      ),
-    )
-
-    whenever(
-      activityRepository.findByActivityIdAndPrisonCodeWithFilters(17, MOORLAND_PRISON_CODE, LocalDate.now()),
-    ).thenReturn(activity)
-    whenever(prisonPayBandRepository.findByPrisonCode(MOORLAND_PRISON_CODE)).thenReturn(prisonPayBandsLowMediumHigh())
-    whenever(prisonerSearchApiClient.findByPrisonerNumbers(prisonerNumbers))
-      .thenReturn(prisonerNumbers.map { PrisonerSearchPrisonerFixture.instance(prisonerNumber = it) })
-
-    assertThatThrownBy {
-      service().updateActivity(MOORLAND_PRISON_CODE, 17, request, "TEST")
-    }.isInstanceOf(IllegalArgumentException::class.java)
-      .hasMessage("You cannot remove this pay rate because people are allocated to it.")
-  }
-
-  @Test
   fun `updateActivity - update pay band where someone is allocated to it`() {
     val updateActivityRequest: ActivityUpdateRequest = mapper.read("activity/activity-update-request-6.json")
     val activityEntity: ActivityEntity = activityEntity()

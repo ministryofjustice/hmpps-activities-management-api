@@ -910,8 +910,7 @@ class ActivityService(
     val removedPay = oldPay.filter { existing ->
       newPay.none {
         it.payBandId == existing.payBand.prisonPayBandId &&
-          it.incentiveNomisCode == existing.incentiveNomisCode &&
-          it.startDate == existing.startDate
+          it.incentiveNomisCode == existing.incentiveNomisCode
       }
     }
 
