@@ -23,11 +23,13 @@ interface PrisonerScheduledActivityRepository : JpaRepository<PrisonerScheduledA
 
   @Query(
     value = """
-      select distinct psa.scheduledInstanceId
-      from PrisonerScheduledActivity psa
-      where psa.sessionDate between :fromDate and :toDate
-      and (:prisonCode is null or psa.prisonCode = :prisonCode)
-      and (:prisonerNumber is null or psa.prisonerNumber = :prisonerNumber)
+    SELECT DISTINCT si.activitySchedule.activityScheduleId
+    FROM ScheduledInstance si
+    JOIN Allocation alloc
+        ON alloc.activitySchedule = si.activitySchedule
+    WHERE si.sessionDate BETWEEN :fromDate AND :toDate
+      AND (:prisonCode IS NULL OR si.activitySchedule.activity.prisonCode = :prisonCode)
+      AND (:prisonerNumber IS NULL OR alloc.prisonerNumber = :prisonerNumber)
     """,
   )
   fun findAllIdsBy(
