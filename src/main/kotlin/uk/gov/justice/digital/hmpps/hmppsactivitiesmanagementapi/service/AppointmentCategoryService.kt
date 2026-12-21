@@ -1,5 +1,7 @@
 package uk.gov.justice.digital.hmpps.hmppsactivitiesmanagementapi.service
 
+import org.springframework.cache.annotation.CacheEvict
+import org.springframework.cache.annotation.Cacheable
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 import uk.gov.justice.digital.hmpps.hmppsactivitiesmanagementapi.entity.appointment.AppointmentCategory
@@ -27,8 +29,11 @@ class AppointmentCategoryService(
       ModelAppointmentCategorySummary(it.code, it.description)
     }
 
+  @Cacheable("appointment-categories")
+  @Transactional(readOnly = true)
   fun getAll(): Map<String, AppointmentCategory> = appointmentCategoryRepository.findAll().associateBy { it.code }
 
+  @CacheEvict("appointment-categories", allEntries = true)
   fun create(request: AppointmentCategoryRequest): ModelAppointmentCategory {
     require(!appointmentCategoryRepository.findByCode(request.code).isPresent) { "Appointment Category ${request.code} is found" }
     val appointmentParentCategory = validateAppointmentParentCategory(request.appointmentParentCategoryId)
@@ -43,6 +48,7 @@ class AppointmentCategoryService(
     ).toModel()
   }
 
+  @CacheEvict("appointment-categories", allEntries = true)
   fun update(appointmentCategoryId: Long, request: AppointmentCategoryRequest): ModelAppointmentCategory = appointmentCategoryRepository.findOrThrowNotFound(appointmentCategoryId)
     .let { appointmentCategory ->
       require(!appointmentCategoryRepository.findByCode(request.code).isPresent) { "Appointment Category ${request.code} is found" }
@@ -51,6 +57,7 @@ class AppointmentCategoryService(
       return appointmentCategoryRepository.save(appointmentCategory).toModel()
     }
 
+  @CacheEvict("appointment-categories", allEntries = true)
   fun delete(appointmentCategoryId: Long) = appointmentCategoryRepository.findOrThrowNotFound(appointmentCategoryId)
     .let { appointmentCategory -> appointmentCategoryRepository.delete(appointmentCategory) }
 
