@@ -231,6 +231,7 @@ class MigrateAppointmentIntegrationTest : AppointmentsIntegrationTestBase() {
       assertThat(createdBy).isEqualTo("CREATE.USER")
       assertThat(updatedTime).isNull()
       assertThat(updatedBy).isNull()
+      assertThat(isCancelled).isFalse()
     }
   }
 
