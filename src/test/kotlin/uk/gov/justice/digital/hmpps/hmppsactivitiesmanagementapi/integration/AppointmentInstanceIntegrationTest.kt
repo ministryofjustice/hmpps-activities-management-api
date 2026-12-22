@@ -55,6 +55,7 @@ class AppointmentInstanceIntegrationTest : IntegrationTestBase() {
         "TEST.USER",
         null,
         null,
+        isCancelled = false,
       ),
     )
 

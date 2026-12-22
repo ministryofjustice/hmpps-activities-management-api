@@ -118,6 +118,7 @@ fun appointmentInstanceModel(
   createdBy = "CREATE.USER",
   updatedTime = updatedTime,
   updatedBy = "UPDATE.USER",
+  isCancelled = false,
 )
 
 fun appointmentSeriesCreateRequest(

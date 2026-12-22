@@ -102,6 +102,7 @@ data class AppointmentInstance(
     createdBy = createdBy,
     updatedTime = updatedTime,
     updatedBy = updatedBy,
+    isCancelled = isCancelled,
   )
 }
 
