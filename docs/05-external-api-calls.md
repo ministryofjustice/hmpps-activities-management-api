@@ -208,9 +208,10 @@ Without an authentication context, that helper supplies the existing operational
 
 The local type / subtype vocabulary is `GEN` / `NEG` and `HIS` / `NEG_GEN` / `IEP_WARN`.
 An optional prefix is joined to the text and truncated to 4000 characters in the prefixed path.
-The legacy-ID lookup maps a downstream 404 to `CaseNoteNotFoundException`. No explicit
-`RetryApiService` retry operator is applied to reads or creation; do not assume failed creation
-is automatically retried or safe to replay without checking whether the note was created.
+The legacy-ID lookup maps a downstream 404 to `CaseNoteNotFoundException`. The client applies
+`RetryApiService` with configurable `case-notes.api.retry.max-retries` (default 2) and
+`case-notes.api.retry.backoff-millis` (default 250) to both reads and creation, following the
+standard exponential backoff pattern. This ensures transient failures do not leave dangling state.
 
 ### Manage Adjudications API
 
