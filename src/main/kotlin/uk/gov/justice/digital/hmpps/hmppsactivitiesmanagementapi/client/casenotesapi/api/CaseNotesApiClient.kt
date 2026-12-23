@@ -1,7 +1,5 @@
 package uk.gov.justice.digital.hmpps.hmppsactivitiesmanagementapi.client.casenotesapi.api
 
-import org.slf4j.Logger
-import org.slf4j.LoggerFactory
 import org.springframework.beans.factory.annotation.Qualifier
 import org.springframework.beans.factory.annotation.Value
 import org.springframework.http.HttpStatus
@@ -26,10 +24,6 @@ class CaseNotesApiClient(
   @Value("\${case-notes.api.retry.max-retries:2}") private val maxRetryAttempts: Long = 2,
   @Value("\${case-notes.api.retry.backoff-millis:250}") private val backoffMillis: Long = 250,
 ) {
-  companion object {
-    private val log: Logger = LoggerFactory.getLogger(this::class.java)
-  }
-
   private val backoffSpec = retryApiService.getBackoffSpec(maxRetryAttempts, backoffMillis)
 
   fun postCaseNote(prisonCode: String, prisonerNumber: String, caseNote: String, type: CaseNoteType, subType: CaseNoteSubType, caseNotePrefix: String? = null): CaseNote {
