@@ -23,8 +23,8 @@ const val CASELOAD_ID_ALL: String = "***"
 class CaseNotesApiClient(
   @Qualifier("caseNotesApiWebClient") private val webClient: WebClient,
   private val retryApiService: RetryApiService,
-  @Value("\${case-notes.api.retry.max-retries:2}") private val maxRetryAttempts: Long,
-  @Value("\${case-notes.api.retry.backoff-millis:250}") private val backoffMillis: Long,
+  @Value("\${case-notes.api.retry.max-retries:2}") private val maxRetryAttempts: Long = 2,
+  @Value("\${case-notes.api.retry.backoff-millis:250}") private val backoffMillis: Long = 250,
 ) {
   companion object {
     private val log: Logger = LoggerFactory.getLogger(this::class.java)
