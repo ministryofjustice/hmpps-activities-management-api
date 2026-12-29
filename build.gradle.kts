@@ -3,7 +3,7 @@ import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 import org.openapitools.generator.gradle.plugin.tasks.GenerateTask
 
 plugins {
-  id("uk.gov.justice.hmpps.gradle-spring-boot") version "11.1.4"
+  id("uk.gov.justice.hmpps.gradle-spring-boot") version "11.1.6"
   kotlin("plugin.spring") version "2.5.0"
   kotlin("plugin.jpa") version "2.5.0"
   jacoco
@@ -26,7 +26,7 @@ dependencies {
   implementation("org.springframework.boot:spring-boot-starter-webclient")
   implementation("org.springframework.boot:spring-boot-starter-data-jpa")
   implementation("org.springframework.data:spring-data-envers:4.2.0")
-  implementation("uk.gov.justice.service.hmpps:hmpps-sqs-spring-boot-starter:7.6.0")
+  implementation("uk.gov.justice.service.hmpps:hmpps-sqs-spring-boot-starter:7.7.0")
   implementation("org.jetbrains.kotlinx:kotlinx-coroutines-core:1.11.0")
   implementation("org.jetbrains.kotlinx:kotlinx-coroutines-core-jvm:1.11.0")
   implementation("org.jetbrains.kotlinx:kotlinx-coroutines-reactor:1.11.0")
@@ -57,7 +57,6 @@ dependencies {
 
   // Other dependencies
   implementation("org.apache.commons:commons-text:1.15.0")
-  implementation("org.apache.commons:commons-csv:1.14.1")
 
   // Database dependencies
   runtimeOnly("org.flywaydb:flyway-database-postgresql")

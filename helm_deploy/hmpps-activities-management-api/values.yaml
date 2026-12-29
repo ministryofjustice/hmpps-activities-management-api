@@ -47,7 +47,7 @@ generic-service:
     MAX_APPOINTMENT_INSTANCES: 20000
     MAX_SYNC_APPOINTMENT_INSTANCE_ACTIONS: 500
     APPLICATIONINSIGHTS_STATSBEAT_DISABLED: "true"
-    JAVA_TOOL_OPTIONS: "$(JAVA_PROXY_TOOL_OPTIONS) -XX:+ExitOnOutOfMemoryError -XX:MaxRAMPercentage=50.0 -XX:-UseBASE64Intrinsics"
+    JAVA_TOOL_OPTIONS: "$(JAVA_PROXY_TOOL_OPTIONS) -XX:+ExitOnOutOfMemoryError -XX:MaxRAMPercentage=50.0"
     FEATURE_EVENTS_SNS_ENABLED: false
     FEATURE_EVENT_ACTIVITIES_ACTIVITY_SCHEDULE_CREATED: true
     FEATURE_EVENT_ACTIVITIES_ACTIVITY_SCHEDULE_AMENDED: true
@@ -136,13 +136,6 @@ generic-prometheus-alerts:
   targetApplication: hmpps-activities-management-api
 
 cron:
-  locationRemap:
-    enabled: false
-    suspend: true
-    schedule: "0 9 * * 1-4"
-    file: ""
-    prisons: "HLI"
-    dryRun: true
   allocationsDeallocateEnding: "0 1 * * *"
   allocationsDeallocateExpiring: "0 22 * * *"
   allocationsFixAutoSuspended: "45 1 * * *"
