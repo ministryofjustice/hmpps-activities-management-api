@@ -111,3 +111,9 @@ aws:
     ap:
       bucket: defaultbucket
       project: dummy-project
+
+springdoc:
+  api-docs:
+    enabled: true
+  swagger-ui:
+    enabled: true
