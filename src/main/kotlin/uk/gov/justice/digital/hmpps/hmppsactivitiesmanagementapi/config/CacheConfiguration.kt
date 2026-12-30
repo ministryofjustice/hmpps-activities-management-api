@@ -18,7 +18,7 @@ import java.util.concurrent.TimeUnit
 class CacheConfiguration {
 
   @Bean
-  fun cacheManager(): CacheManager = ConcurrentMapCacheManager(BANK_HOLIDAYS_CACHE_NAME, PRISON_INCENTIVE_LEVELS_CACHE_NAME)
+  fun cacheManager(): CacheManager = ConcurrentMapCacheManager(BANK_HOLIDAYS_CACHE_NAME, PRISON_INCENTIVE_LEVELS_CACHE_NAME, APPOINTMENT_CATEGORIES_CACHE_NAME)
 
   @CacheEvict(value = [PRISON_INCENTIVE_LEVELS_CACHE_NAME], allEntries = true)
   @Scheduled(fixedDelay = TTL_HOURS_PRISONER_INCENTIVE_LEVELS, timeUnit = TimeUnit.DAYS)
@@ -32,11 +32,19 @@ class CacheConfiguration {
     log.info("Evicting cache: $BANK_HOLIDAYS_CACHE_NAME after $TTL_HOURS_BANK_HOLIDAYS days")
   }
 
+  @CacheEvict(value = [APPOINTMENT_CATEGORIES_CACHE_NAME], allEntries = true)
+  @Scheduled(fixedDelay = TTL_HOURS_APPOINTMENT_CATEGORIES, timeUnit = TimeUnit.HOURS)
+  fun cacheEvictAppointmentCategories() {
+    log.info("Evicting cache: $APPOINTMENT_CATEGORIES_CACHE_NAME after $TTL_HOURS_APPOINTMENT_CATEGORIES hours")
+  }
+
   companion object {
     val log: Logger = LoggerFactory.getLogger(this::class.java)
     const val BANK_HOLIDAYS_CACHE_NAME: String = "bankHolidays"
     const val PRISON_INCENTIVE_LEVELS_CACHE_NAME: String = "prisonIncentiveLevels"
+    const val APPOINTMENT_CATEGORIES_CACHE_NAME: String = "appointment-categories"
     const val TTL_HOURS_PRISONER_INCENTIVE_LEVELS: Long = 1
     const val TTL_HOURS_BANK_HOLIDAYS: Long = 7
+    const val TTL_HOURS_APPOINTMENT_CATEGORIES: Long = 4
   }
 }
