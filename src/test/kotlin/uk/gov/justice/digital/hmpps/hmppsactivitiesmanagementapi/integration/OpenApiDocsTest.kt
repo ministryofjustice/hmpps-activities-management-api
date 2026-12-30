@@ -66,9 +66,10 @@ class OpenApiDocsTest(
       .exchange()
       .expectStatus().isOk
       .expectBody()
-      .jsonPath("openapi").isNotEmpty
-      .jsonPath("info").isNotEmpty
-      .jsonPath("paths").isNotEmpty
+      .jsonPath("$.openapi").exists()
+      .jsonPath("$.info.title").isNotEmpty
+      .jsonPath("$.info.version").isNotEmpty
+      .jsonPath("$.paths").isNotEmpty
   }
 
   @ParameterizedTest
