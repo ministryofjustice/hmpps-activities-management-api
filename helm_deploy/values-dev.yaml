@@ -25,6 +25,8 @@ generic-service:
     EXTERNAL_MOVEMENTS_API_URL: https://external-movements-api-dev.hmpps.service.justice.gov.uk
     APPLICATIONINSIGHTS_CONFIGURATION_FILE: applicationinsights.dev.json
     SPRING_PROFILES_ACTIVE: dev
+    SPRINGDOC_API-DOCS_ENABLED: "true"
+    SPRINGDOC_SWAGGER-UI_ENABLED: "true"
     SCHEDULE_AHEAD_DAYS: 14
     SCHEDULE_AHEAD_DAYS_ONLINE: 14
     FEATURE_EVENTS_SNS_ENABLED: true

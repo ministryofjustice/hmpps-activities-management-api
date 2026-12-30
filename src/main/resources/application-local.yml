@@ -180,3 +180,10 @@ feature:
         updated: true
         uncancelled: true
   events.sns.enabled: true
+
+springdoc:
+  api-docs:
+    enabled: true
+  swagger-ui:
+    enabled: true
+    tags-sorter: alpha
