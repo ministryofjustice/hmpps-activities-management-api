@@ -117,3 +117,4 @@ springdoc:
     enabled: true
   swagger-ui:
     enabled: true
+    version: 5.34.1
