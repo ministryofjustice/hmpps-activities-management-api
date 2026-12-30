@@ -187,3 +187,4 @@ springdoc:
   swagger-ui:
     enabled: true
     tags-sorter: alpha
+    version: 5.34.1

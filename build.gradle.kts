@@ -44,6 +44,10 @@ dependencies {
   // incompatible with io.swagger.parser.v3:swagger-parser (still Jackson 2 / swagger-core 2.2.x),
   // causing a NoSuchMethodError on io.swagger.v3.core.util.Yaml.mapper() in OpenApiDocsTest.
   implementation("org.springdoc:springdoc-openapi-starter-webmvc-ui:3.2.0")
+  // Temporarily pin swagger-ui for dompurify issues CVE-2026-11680(2-4)
+  constraints {
+    implementation("org.webjars:swagger-ui:5.34.1")
+  }
 
   // AWS
   implementation("com.squareup.okhttp3:okhttp:5.5.1") {
