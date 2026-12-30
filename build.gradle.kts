@@ -40,6 +40,9 @@ dependencies {
   implementation("io.opentelemetry.instrumentation:opentelemetry-instrumentation-annotations:2.34.0")
 
   // OpenAPI
+  // Pinned at 3.2.0: springdoc 3.2.1+ moves swagger-core to Jackson 3 (tools.jackson), which is
+  // incompatible with io.swagger.parser.v3:swagger-parser (still Jackson 2 / swagger-core 2.2.x),
+  // causing a NoSuchMethodError on io.swagger.v3.core.util.Yaml.mapper() in OpenApiDocsTest.
   implementation("org.springdoc:springdoc-openapi-starter-webmvc-ui:3.2.0")
   // Temporarily pin swagger-ui for dompurify issues CVE-2026-11680(2-4)
   constraints {
