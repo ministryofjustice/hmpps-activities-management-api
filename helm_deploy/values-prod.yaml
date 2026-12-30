@@ -6,7 +6,6 @@ generic-service:
     host: activities-api.prison.service.justice.gov.uk
 
   env:
-    LOCATION_REMAP_ALLOWED_FILE: ""
     HMPPS_AUTH_URL: https://sign-in.hmpps.service.justice.gov.uk/auth
     PRISON_API_URL: https://prison-api.prison.service.justice.gov.uk
     PRISONER_SEARCH_API_URL: https://prisoner-search.prison.service.justice.gov.uk
@@ -39,6 +38,10 @@ generic-service:
 
   postgresDatabaseRestore:
     enabled: true
+    # Every 4 hours (06:26, 10:26, 14:26, 18:26), Sun-Fri. Chart default is every 30 minutes, which re-runs a failed restore
+    # back-to-back and keeps the preprod RDS EBS burst balance drained (SAA-4905).
+    schedule: "26 6-21/4 * * 0-5"
+    timeout: 7200 # (2hrs) Raised from chart default of 2400s (40min) - review once a full restore duration is known.
     namespace_secrets:
       rds-instance-output:
         DB_NAME: "database_name"
@@ -59,5 +62,6 @@ generic-prometheus-alerts:
     - "Digital-Prison-Services-prod-activities_domain_events_dl"
     - "activities-and-appointments-prod-hmpps_activities_management_jobs_queue"
     - "activities-and-appointments-prod-hmpps_activities_management_jobs_dlq"
+    - "activities-and-appointments-prod-update_from_external_system_events_dlq"
   sqsAlertsOldestThreshold: 10
   sqsAlertsTotalMessagesThreshold: 1

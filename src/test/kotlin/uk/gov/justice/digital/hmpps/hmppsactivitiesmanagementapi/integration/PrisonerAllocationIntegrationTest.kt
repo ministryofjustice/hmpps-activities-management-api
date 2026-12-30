@@ -15,7 +15,7 @@ import uk.gov.justice.digital.hmpps.hmppsactivitiesmanagementapi.model.Allocatio
 import uk.gov.justice.digital.hmpps.hmppsactivitiesmanagementapi.model.PlannedDeallocation
 import uk.gov.justice.digital.hmpps.hmppsactivitiesmanagementapi.model.Slot
 import uk.gov.justice.digital.hmpps.hmppsactivitiesmanagementapi.model.response.PrisonerAllocations
-import uk.gov.justice.digital.hmpps.hmppsactivitiesmanagementapi.resource.ROLE_PRISON
+import uk.gov.justice.digital.hmpps.hmppsactivitiesmanagementapi.resource.ROLE_ACTIVITY_HUB
 import java.time.LocalDate
 import java.time.LocalDateTime
 
@@ -268,7 +268,7 @@ class PrisonerAllocationIntegrationTest : IntegrationTestBase() {
     .uri("/prisons/$prisonCode/prisoner-allocations?activeOnly=$activeOnly")
     .bodyValue(prisonerNumbers)
     .accept(MediaType.APPLICATION_JSON)
-    .headers(setAuthorisationAsClient(roles = listOf(ROLE_PRISON)))
+    .headers(setAuthorisationAsClient(roles = listOf(ROLE_ACTIVITY_HUB)))
     .exchange()
     .expectStatus().isOk
     .expectHeader().contentType(MediaType.APPLICATION_JSON)

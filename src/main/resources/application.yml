@@ -179,8 +179,10 @@ hmpps:
       enabled: true
 
 springdoc:
+  api-docs:
+    enabled: false
   swagger-ui:
-    tags-sorter: alpha
+    enabled: false
 
 migrate:
   activities-live: ${ACTIVITIES_LIVE:***}

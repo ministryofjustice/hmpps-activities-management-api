@@ -196,4 +196,8 @@ data class AppointmentInstance(
     example = "AAA01U",
   )
   val updatedBy: String?,
+
+  @Schema(description = "Indicates that this appointment has been cancelled", example = "false")
+  val isCancelled: Boolean,
+
 )

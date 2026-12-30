@@ -66,7 +66,7 @@ class PrisonerAllocationController(private val allocationsService: AllocationsSe
     ],
   )
   @ResponseStatus(HttpStatus.OK)
-  @PreAuthorize("hasAnyRole('PRISON', 'ACTIVITY_ADMIN', 'ACTIVITIES_MANAGEMENT__RO')")
+  @PreAuthorize("hasAnyRole('ACTIVITY_HUB', 'ACTIVITY_ADMIN')")
   fun prisonerAllocations(
     @PathVariable prisonCode: String,
     @RequestBody

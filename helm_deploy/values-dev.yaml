@@ -13,7 +13,6 @@ generic-service:
       SecDefaultAction "phase:2,pass,log,tag:github_team=activities-and-appointments,tag:namespace={{ .Release.Namespace }}"
 
   env:
-    LOCATION_REMAP_ALLOWED_FILE: ""
     HMPPS_AUTH_URL: https://sign-in-dev.hmpps.service.justice.gov.uk/auth
     PRISON_API_URL: https://prison-api-dev.prison.service.justice.gov.uk
     PRISONER_SEARCH_API_URL: https://prisoner-search-dev.prison.service.justice.gov.uk
@@ -26,6 +25,8 @@ generic-service:
     EXTERNAL_MOVEMENTS_API_URL: https://external-movements-api-dev.hmpps.service.justice.gov.uk
     APPLICATIONINSIGHTS_CONFIGURATION_FILE: applicationinsights.dev.json
     SPRING_PROFILES_ACTIVE: dev
+    SPRINGDOC_API-DOCS_ENABLED: "true"
+    SPRINGDOC_SWAGGER-UI_ENABLED: "true"
     SCHEDULE_AHEAD_DAYS: 14
     SCHEDULE_AHEAD_DAYS_ONLINE: 14
     FEATURE_EVENTS_SNS_ENABLED: true
@@ -56,6 +57,7 @@ generic-prometheus-alerts:
     - "Digital-Prison-Services-dev-activities_domain_events_dl"
     - "activities-and-appointments-dev-hmpps_activities_management_jobs_queue"
     - "activities-and-appointments-dev-hmpps_activities_management_jobs_dlq"
+    - "activities-and-appointments-dev-update_from_external_system_events_dlq"
   sqsAlertsOldestThreshold: 10
   sqsAlertsTotalMessagesThreshold: 1
 

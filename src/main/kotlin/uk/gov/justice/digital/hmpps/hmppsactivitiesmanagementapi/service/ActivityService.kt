@@ -15,6 +15,7 @@ import uk.gov.justice.digital.hmpps.hmppsactivitiesmanagementapi.client.prisoner
 import uk.gov.justice.digital.hmpps.hmppsactivitiesmanagementapi.common.TimeSlot
 import uk.gov.justice.digital.hmpps.hmppsactivitiesmanagementapi.common.containsAny
 import uk.gov.justice.digital.hmpps.hmppsactivitiesmanagementapi.entity.Activity
+import uk.gov.justice.digital.hmpps.hmppsactivitiesmanagementapi.entity.ActivityPay
 import uk.gov.justice.digital.hmpps.hmppsactivitiesmanagementapi.entity.ActivitySchedule
 import uk.gov.justice.digital.hmpps.hmppsactivitiesmanagementapi.entity.ActivityScheduleChangeImpact
 import uk.gov.justice.digital.hmpps.hmppsactivitiesmanagementapi.entity.ActivityScheduleSlot
@@ -384,53 +385,6 @@ class ActivityService(
     if (activity.prisonCode != location.agencyId) {
       throw IllegalArgumentException("The activities prison '${activity.prisonCode}' does not match that of the locations '${location.agencyId}'")
     }
-  }
-
-  @Transactional
-  fun remapLocation(activityId: Long, mapping: LocationRemap, today: LocalDate, updatedBy: String): Int {
-    val location = getLocationForSchedule(activityRepository.findOrThrowNotFound(activityId), mapping.chosenChildId)
-    val changes = transactionHandler.newSpringTransaction {
-      val activity = activityRepository.findOrThrowNotFound(activityId)
-      require(activity.prisonCode == mapping.prisonId) { "Activity prison does not match mapping" }
-      val schedules = activity.schedules().filter {
-        it.dpsLocationId == mapping.locationId &&
-          (it.endDate == null || !it.endDate!!.isBefore(today)) &&
-          (activity.endDate == null || !activity.endDate!!.isBefore(today))
-      }
-      val changes = schedules.map {
-        LocationRemapChange(
-          objectType = "ACTIVITY_SCHEDULE",
-          objectId = it.activityScheduleId,
-          prisonCode = activity.prisonCode,
-          name = activity.summary,
-          description = it.description,
-          activityId = activity.activityId,
-          oldDpsLocationId = it.dpsLocationId,
-          newDpsLocationId = location.dpsLocationId,
-          oldLocationName = it.internalLocationDescription ?: mapping.locationName ?: it.internalLocationCode ?: "Unavailable",
-          newLocationName = location.description,
-          oldNomisLocationId = it.internalLocationId?.toLong(),
-          newNomisLocationId = location.locationId,
-        )
-      }
-      schedules.forEach {
-        it.internalLocationId = Math.toIntExact(location.locationId)
-        it.internalLocationCode = location.code
-        it.internalLocationDescription = location.description
-        it.dpsLocationId = location.dpsLocationId
-        it.updatedBy = updatedBy
-        it.updatedTime = LocalDateTime.now()
-      }
-      if (schedules.isNotEmpty()) {
-        activity.updatedBy = updatedBy
-        activity.updatedTime = LocalDateTime.now()
-        activityRepository.saveAndFlush(activity)
-      }
-      changes
-    }
-    changes.forEach { it.logCommitted() }
-    changes.forEach { outboundEventsService.send(OutboundEvent.ACTIVITY_SCHEDULE_UPDATED, it.objectId) }
-    return changes.size
   }
 
   @Transactional
@@ -861,6 +815,8 @@ class ActivityService(
         .associateBy { it.prisonPayBandId }
         .ifEmpty { throw IllegalArgumentException("No pay bands found for prison '${activity.prisonCode}'") }
 
+      validatePayRemoval(activity, pay)
+
       return replacePayBandAllocationBeforePayRemoval(activity.prisonCode, pay, activity, prisonPayBands).also {
         activity.removePay()
         pay.forEach {
@@ -881,6 +837,64 @@ class ActivityService(
     if (request.paid != null && activity.paid && activity.activityPay().isEmpty()) throw IllegalStateException("Activity '${activity.activityId}' must have at least one pay rate.")
 
     return emptySet()
+  }
+
+  private fun validatePayRemoval(
+    activity: Activity,
+    newPay: List<ActivityPayCreateRequest>,
+  ) {
+    val oldPay = activity.activityPay()
+    val replacement = newPay.find { newRate ->
+      oldPay.none { existing ->
+        existing.payBand.prisonPayBandId == newRate.payBandId &&
+          existing.incentiveNomisCode == newRate.incentiveNomisCode
+      }
+    }
+    val hasReplacement = replacement != null &&
+      oldPay.all { existing ->
+        newPay.any {
+          it.payBandId == existing.payBand.prisonPayBandId &&
+            it.incentiveNomisCode == existing.incentiveNomisCode
+        } ||
+          existing.incentiveNomisCode == replacement.incentiveNomisCode
+      }
+
+    if (hasReplacement) return
+
+    val removedPay = oldPay.filter { existing ->
+      newPay.none {
+        it.payBandId == existing.payBand.prisonPayBandId &&
+          it.incentiveNomisCode == existing.incentiveNomisCode
+      }
+    }
+
+    requireNoAllocationsOn(activity, removedPay)
+  }
+
+  private fun requireNoAllocationsOn(
+    activity: Activity,
+    removedPay: List<ActivityPay>,
+  ) {
+    val activeAllocations = activity.schedules()
+      .flatMap { it.allocations(excludeEnded = true) }
+
+    if (removedPay.isNotEmpty() && activeAllocations.isNotEmpty()) {
+      val prisoners = prisonerSearchApiClient
+        .findByPrisonerNumbers(activeAllocations.map { it.prisonerNumber }.distinct())
+        .associateBy { it.prisonerNumber }
+
+      require(
+        activeAllocations.none { allocation ->
+          val prisoner = prisoners.getValue(allocation.prisonerNumber)
+          removedPay.any {
+            it.payBand.prisonPayBandId == allocation.payBand?.prisonPayBandId &&
+              it.incentiveNomisCode == prisoner.currentIncentive?.level?.code
+          }
+        },
+      ) {
+        "You cannot remove this pay rate because people are allocated to it."
+      }
+    }
   }
 
   private fun applyPayHistoryUpdate(
