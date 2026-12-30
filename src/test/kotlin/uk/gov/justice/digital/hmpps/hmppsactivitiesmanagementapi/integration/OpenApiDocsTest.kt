@@ -1,5 +1,6 @@
 package uk.gov.justice.digital.hmpps.hmppsactivitiesmanagementapi.integration
 
+import io.swagger.v3.parser.OpenAPIV3Parser
 import net.minidev.json.JSONArray
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Disabled
@@ -60,16 +61,8 @@ class OpenApiDocsTest(
 
   @Test
   fun `the open api json is valid`() {
-    webTestClient.get()
-      .uri("/v3/api-docs")
-      .accept(MediaType.APPLICATION_JSON)
-      .exchange()
-      .expectStatus().isOk
-      .expectBody()
-      .jsonPath("$.openapi").exists()
-      .jsonPath("$.info.title").isNotEmpty
-      .jsonPath("$.info.version").isNotEmpty
-      .jsonPath("$.paths").isNotEmpty
+    val result = OpenAPIV3Parser().readLocation("http://localhost:$port/v3/api-docs", null, null)
+    assertThat(result.messages).isEmpty()
   }
 
   @ParameterizedTest
