@@ -58,6 +58,12 @@ class OpenApiDocsTest(
       .expectBody().jsonPath("info.version").isEqualTo(buildProperties.version)
   }
 
+  @Test
+  fun `the open api json is valid`() {
+    val result = io.swagger.v3.parser.OpenAPIV3Parser().readLocation("http://localhost:$port/v3/api-docs", null, null)
+    assertThat(result.messages).isEmpty()
+  }
+
   @ParameterizedTest
   @Disabled("TODO Enable this test once you have added security schema to OpenApiConfiguration.OpenAPi().components(). Add the security scheme / roles to @CsvSource")
   @CsvSource(value = ["security-scheme-name, ROLE_"])
