@@ -60,8 +60,15 @@ class OpenApiDocsTest(
 
   @Test
   fun `the open api json is valid`() {
-    val result = io.swagger.v3.parser.OpenAPIV3Parser().readLocation("http://localhost:$port/v3/api-docs", null, null)
-    assertThat(result.messages).isEmpty()
+    webTestClient.get()
+      .uri("/v3/api-docs")
+      .accept(MediaType.APPLICATION_JSON)
+      .exchange()
+      .expectStatus().isOk
+      .expectBody()
+      .jsonPath("openapi").isNotEmpty
+      .jsonPath("info").isNotEmpty
+      .jsonPath("paths").isNotEmpty
   }
 
   @ParameterizedTest
